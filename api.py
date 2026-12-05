@@ -98,6 +98,12 @@ limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+@app.get("/whoami")
+def whoami(request:Request):
+    return {
+        "info":[request.client.host,request.headers.get("x-forwarded-for"), request.headers.get("true-client-ip"), request.headers.get("cf-connecting-ip")]
+    }
+
 @app.get("/health")
 def health():
     return{"status":"ok"}
