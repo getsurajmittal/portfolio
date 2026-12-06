@@ -17,6 +17,8 @@ Run locally: `python -m http.server` in the repo root, then open http://localhos
 | `office/desk/` | **Editor's Desk**: a form UI that edits content.json and commits it to GitHub. It also reuses `../../styles.css`. |
 | `images/` | Photos uploaded from the Desk (`images/.gitkeep`). |
 | `.nojekyll` | Required for GitHub Pages. Don't remove it. |
+| `chat.js` | "Ask the Editor" chat panel (floating stamp, bottom-right). Streams replies from the chatbot API. See "Chatbot" below. |
+| `api.py`, `pyproject.toml`, `uv.lock` | The chatbot API (FastAPI + Groq), deployed on Render at `https://api.surajmittal.in`. Not part of the static site. |
 
 ## Code conventions
 
@@ -24,7 +26,7 @@ Run locally: `python -m http.server` in the repo root, then open http://localhos
 - `$ = id => document.getElementById(id)`. Rendering is string-built `innerHTML`, so **always pass user content through the local `esc()`** (each file has its own copy). `app.js` also has `safeUrl()` for links.
 - Text with paragraphs is split on blank lines (`paras()`).
 - Dates are ISO strings (`YYYY-MM-DD`), and lists are sorted newest first with `String(b.date).localeCompare(a.date)`.
-- localStorage keys all use the `gz-` prefix: `gz-theme`, `gz-last` (for the "Extra! Extra!" card), `gz-preview` (Desk preview → `index.html?preview`), `gz-next`, `gz-office-vault`, `gz-office-session`. Wrap storage access in try/catch.
+- localStorage keys all use the `gz-` prefix: `gz-theme`, `gz-last` (for the "Extra! Extra!" card), `gz-preview` (Desk preview → `index.html?preview`), `gz-next`, `gz-office-vault`, `gz-office-session`, `gz-chat-api` (optional chatbot API override). Wrap storage access in try/catch.
 - Fonts come from Google Fonts: Playfair Display, Old Standard TT, Libre Caslon Text, Libre Franklin and Courier Prime (office only).
 - User-facing copy keeps a newspaper voice ("Publish edition", "press pass", "The Morgue") and uses British spelling (honour, organisation).
 
@@ -75,6 +77,13 @@ Top-level keys are `site`, `entries`, `skills`, `letters` and `corrections`.
 - The LATEST ticker scrolls at a steady ~60 px/s (`fitTicker` repeats short news to fill the bar). It shows only career and certification news: `TICKER_TYPES` = role, certification, course, honour. It shows the 6 newest, in sentence case (`tickerLine`), and hides itself when there are none.
 - Certifications from the last 45 days get a NEW stamp. There's also a night theme toggle.
 - **Aged paper (day edition):** the last block of `styles.css` (`:root:not([data-theme="night"])`) sets the yellowed palette and paints `body` with `paper-spots.svg` (scattered foxing and two water rings, a 1500×2100 tile) over `paper-grain.svg` (noise), plus a fixed browned-edge vignette (`body::after`). The accent red `#8E1B13` comes from `content.json` `site.accent` (the Desk's Accent colour), which `app.js` applies over the stylesheet's `--red`.
+
+## Chatbot (api.py + chat.js)
+
+- **Suraj writes `api.py` as a learning project.** Explain and review, but don't edit it unless explicitly asked. `chat.js` and its markup/styles were written by Claude at Suraj's request.
+- `api.py`: `POST /reply` takes `{"message": [{role: "user"|"assistant", content}]}` (1–20 messages, each 1–1000 chars; it sends the last 10 to Groq with a system prompt built per request from the live `content.json`, cached for an hour, falling back to the local file) and streams `text/plain`. `GET /health` is Render's health check. CORS allows `https://surajmittal.in` and `http://localhost:8000`. Rate limit 10/minute per visitor, keyed on Cloudflare's `cf-connecting-ip` (Render sits behind Cloudflare; `X-Forwarded-For` is forgeable).
+- Render: build `pip install uv && uv sync --frozen`, start `uv run --frozen uvicorn api:app --host 0.0.0.0 --port $PORT`, `GROQ_API_KEY` set in Render's environment, and build filters so only `api.py`, `pyproject.toml`, `uv.lock` and `.python-version` trigger a redeploy (Desk/Notebook commits don't). `pyproject.toml` needs `[tool.uv] package = false`, or the build tries to package the repo.
+- `chat.js`: keeps the conversation in memory, sends it with each request (trimming each message to 1000 chars), streams the reply into a bubble, shows a "press is warming up" note after 4s (Render's free tier sleeps), and maps 429/422/network errors to friendly messages. Replies are escaped, then only `**bold**`, bullets, line breaks and links are added back. Set `localStorage['gz-chat-api']` to point it at a local API (e.g. `http://localhost:8001/reply`).
 
 ## Résumé (resume.js)
 
