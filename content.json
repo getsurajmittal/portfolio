@@ -20,7 +20,7 @@
       "website": ""
     },
     "accent": "#8E1B13",
-    "updatedAt": "2026-11-14T15:41:24.561Z"
+    "updatedAt": "2026-12-06T06:12:18.192Z"
   },
   "entries": [
     {
@@ -122,6 +122,54 @@
       "imageCaption": "",
       "headline": "",
       "id": "oracle-cloud-infrastructure-mw7uwbe2"
+    },
+    {
+      "type": "project",
+      "date": "2026-12-06",
+      "onResume": true,
+      "title": "Ask the Editor: an AI chatbot for The Gazette",
+      "org": "Personal",
+      "deck": "A grounded, streaming chatbot that answers visitors' questions about Suraj's career, built with FastAPI and Groq and deployed at api.surajmittal.in.",
+      "body": "Visitors to a portfolio usually have one or two quick questions, such as \"where do they work now?\" or \"how do I get in touch?\", and digging through pages to find the answer is slow. Ask the Editor answers them in conversation, using only what's printed in this paper.\n\nThe bot is grounded in the site's own content.json, fetched live and refreshed hourly, so every edition published from the Desk reaches the chatbot without a redeploy. A structured system prompt keeps it to professional topics, makes it refuse personal or off-topic questions and resist prompt-injection attempts, and has it say \"I don't know\" rather than invent details.\n\nIt started as a terminal script while learning AI, and grew step by step into a production API with streaming, validation, rate limiting and graceful failure handling.",
+      "bullets": [
+        "Built a FastAPI backend that streams answers from Groq's gpt-oss-120b model to the browser as they're generated",
+        "Grounded every answer in the live site content (content.json) with an hourly cache and a local fallback when the site is unreachable",
+        "Wrote layered guardrails: a structured system prompt (scope, refusals, prompt-injection resistance), Pydantic request validation that blocks injected system messages, and capped history and token budgets",
+        "Added per-visitor rate limiting keyed on Cloudflare's client IP after finding that X-Forwarded-For could be forged to bypass the limit",
+        "Deployed on Render behind a custom subdomain (api.surajmittal.in) with HTTPS, a CORS allow-list and build filters so content publishes don't redeploy the API",
+        "Added a vanilla-JS chat panel to the newspaper site, with streaming replies, suggested questions, a cold-start notice and a full-screen layout on mobile"
+      ],
+      "link": "https://surajmittal.in",
+      "linkLabel": "Ask the Editor ✎",
+      "image": "",
+      "imageCaption": "",
+      "headline": "Gazette hires an AI editor to answer readers' questions",
+      "featured": true,
+      "case": {
+        "problem": "A static portfolio can't answer questions. Visitors have to hunt through pages, and there's no server to run an AI model on safely without exposing an API key.",
+        "approach": "A small, stateless FastAPI service holds the key and calls Groq. The browser sends the conversation, and the server adds the system prompt, trims the history and streams the reply. The prompt is rebuilt per request from the live site content, and validation, CORS, rate limiting and error handling were added one step at a time.",
+        "result": "A live chatbot on surajmittal.in that answers questions from the site's own content and declines anything outside it. It costs nothing to host and stays up to date on its own.",
+        "quote": "",
+        "stats": [
+          {
+            "value": "10/min: rate limit per visitor",
+            "label": ""
+          },
+          {
+            "value": "1 h: content refresh",
+            "label": ""
+          },
+          {
+            "value": "20: maximum messages per conversation",
+            "label": ""
+          },
+          {
+            "value": "₹0: hosting cost",
+            "label": ""
+          }
+        ]
+      },
+      "id": "ask-the-editor-an-ai-chatbot-for-the-gaz-mxbg1n34"
     }
   ],
   "skills": [
