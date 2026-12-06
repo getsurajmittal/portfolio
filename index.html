@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;800;900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261109d">
+<link rel="stylesheet" href="styles.css?v=20261206a">
 <script>try{if(localStorage.getItem('gz-theme')==='night')document.documentElement.dataset.theme='night'}catch(e){}</script>
 </head>
 <body>
@@ -154,7 +154,29 @@
   <a class="lnk strong" id="extraGo" href="#A1">Catch up ▸</a>
 </div>
 
+<button type="button" class="chat-stamp" id="chatStamp" aria-controls="chatPanel" aria-expanded="false">Ask the Editor <span aria-hidden="true">✎</span></button>
+<section class="chat-panel" id="chatPanel" role="dialog" aria-label="Ask the Editor">
+  <header class="chat-head">
+    <div>
+      <div class="chat-title">Ask the Editor</div>
+      <div class="chat-sub">Questions about Suraj’s work, answered from the paper’s record</div>
+    </div>
+    <div class="chat-actions">
+      <button type="button" class="lnk chat-new" id="chatNew">New letter</button>
+      <button type="button" class="x" id="chatClose" aria-label="Close">×</button>
+    </div>
+  </header>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <form class="chat-form" id="chatForm">
+    <label class="chat-sr" for="chatInput">Your question</label>
+    <input class="chat-input" id="chatInput" type="text" maxlength="500" autocomplete="off" placeholder="Ask about Suraj’s work…">
+    <button type="submit" class="chat-send" id="chatSend">Send</button>
+  </form>
+  <p class="chat-note">Answers are written by an AI from this paper and may be imperfect.</p>
+</section>
+
 <noscript><p class="wrap">This paper needs JavaScript to print. Please enable it.</p></noscript>
-<script src="app.js?v=20261109d"></script>
+<script src="app.js?v=20261206a"></script>
+<script src="chat.js?v=20261206a"></script>
 </body>
 </html>
