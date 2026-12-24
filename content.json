@@ -170,6 +170,54 @@
         ]
       },
       "id": "ask-the-editor-an-ai-chatbot-for-the-gaz-mxbg1n34"
+    },
+    {
+      "type": "project",
+      "date": "2026-12-24",
+      "onResume": true,
+      "title": "LectureLens: ask a YouTube course where anything is explained",
+      "org": "Personal",
+      "deck": "A RAG assistant for YouTube playlists that answers questions from the lectures themselves and links each answer to the exact moment it's explained, built with Qdrant, sentence-transformers and Groq.",
+      "body": "Course playlists are hard to search. Finding where a topic is explained usually means scrubbing through hours of video. LectureLens turns a playlist into something you can ask: \"where is chunking explained?\" returns a short answer and a link that opens the right video at the right second.\n\nIt fetches every transcript in a playlist, splits each one into overlapping 60-second chunks, embeds them with a small local model and stores them in Qdrant, one collection per playlist. A question is matched against those chunks, and an LLM answers using only the closest ones. Questions the videos don't cover are turned away before the LLM is ever called.\n\nIt was built step by step while learning RAG: first one video in memory, then Qdrant, then whole playlists. Testing real questions along the way showed where a small embedding model struggles, which set the next step: an evaluation set to measure retrieval and improve it with hybrid search.",
+      "bullets": [
+        "Built an ingestion pipeline that lists a YouTube playlist with yt-dlp, fetches transcripts and splits them into 60-second chunks with a 10-second overlap so sentences near a boundary stay whole",
+        "Embedded chunks locally with sentence-transformers (all-MiniLM-L6-v2) and stored them in Qdrant, one collection per playlist, with the title, video id and timestamp in each payload",
+        "Made re-ingestion idempotent by deriving each chunk's id as a UUID from its video id and start time, so re-runs replace chunks instead of duplicating them",
+        "Kept answers inside the lectures with a strict system prompt, numbered excerpt citations and source links built from stored data rather than by the model",
+        "Skipped the LLM for off-topic questions using a similarity-score threshold, saving API calls and avoiding invented answers",
+        "Made playlist ingestion resilient: videos without a usable transcript are skipped and reported, and ingestion stops cleanly when YouTube rate-limits requests"
+      ],
+      "link": "https://github.com/getsurajmittal/LectureLens",
+      "linkLabel": "Source on GitHub",
+      "image": "",
+      "imageCaption": "",
+      "headline": "New tool lets readers ask a lecture where the answer is",
+      "featured": true,
+      "case": {
+        "problem": "Video courses are long and hard to search. A transcript is too big to paste into an LLM for a whole playlist, and an LLM left to itself will happily invent an answer or a timestamp.",
+        "approach": "Ingestion and answering are split into two scripts. Ingestion runs once per playlist: transcripts are chunked with overlap, embedded locally and stored in Qdrant with each chunk's video and timestamp. Answering embeds only the question, retrieves the three closest chunks and has Groq's gpt-oss-120b answer strictly from them, citing excerpts by number. Links are built in code from the stored data, never by the model.",
+        "result": "A terminal assistant that answers questions about a 44-video AI engineering course with clickable links to the moment each point is made, and says plainly when the course doesn't cover something.",
+        "quote": "",
+        "stats": [
+          {
+            "value": "44",
+            "label": "videos in the test playlist"
+          },
+          {
+            "value": "818",
+            "label": "chunks indexed from 25 videos in one run"
+          },
+          {
+            "value": "60 s",
+            "label": "chunks, with 10 s of overlap"
+          },
+          {
+            "value": "₹0",
+            "label": "embedding cost: the model runs locally"
+          }
+        ]
+      },
+      "id": "lecturelens-ask-a-youtube-course-where-a-s5ibzrfg"
     }
   ],
   "skills": [
@@ -204,6 +252,36 @@
         4,
         1,
         9
+      ]
+    },
+    {
+      "name": "RAG",
+      "group": "Artificial Intelligence",
+      "years": "",
+      "trend": "up",
+      "history": [
+        1,
+        5
+      ]
+    },
+    {
+      "name": "Vector Databases",
+      "group": "Artificial Intelligence",
+      "years": "",
+      "trend": "up",
+      "history": [
+        1,
+        5
+      ]
+    },
+    {
+      "name": "Qdrant",
+      "group": "Artificial Intelligence",
+      "years": "",
+      "trend": "up",
+      "history": [
+        1,
+        5
       ]
     }
   ],
