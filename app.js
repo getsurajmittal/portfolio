@@ -268,12 +268,16 @@
         '</div>';
     }).join('') || '<p class="note">Nothing in the archives yet.</p>';
 
-    var certs = D.entries.filter(function (e) { return e.type === 'certification' || e.type === 'course'; })
+    /* Public Notices: everything earned or shipped. Projects link to their case study on A2. */
+    var NOTICE = { certification: 'Certification', course: 'Course', project: 'Project', honour: 'Honour' };
+    var notices = D.entries.filter(function (e) { return NOTICE[e.type]; })
       .sort(function (a, b) { return String(b.date).localeCompare(a.date); });
-    $('notices').innerHTML = certs.map(function (e) {
+    $('notices').innerHTML = notices.map(function (e) {
       var title = esc(e.title) + (e.org ? ' <span style="color:var(--sub)">· ' + esc(e.org) + '</span>' : '');
-      var link = safeUrl(e.link);
-      return '<div class="notice"><span>' + (link ? '<a href="' + esc(link) + '" rel="noopener">' + title + '</a>' : title) + '</span>' +
+      var link = e.type === 'project' ? '#A2/' + e.id : safeUrl(e.link);
+      var ext = e.type !== 'project';
+      return '<div class="notice"><span><span class="kind">' + NOTICE[e.type] + '</span> ' +
+        (link ? '<a href="' + esc(link) + '"' + (ext ? ' rel="noopener"' : '') + '>' + title + '</a>' : title) + '</span>' +
         (isNew(e) ? '<span class="stamp">NEW</span>' : '') + '<span class="lead-dots"></span><time>' + esc(fmt(e.date, { month: 'short', year: 'numeric' })) + '</time></div>';
     }).join('') || '<p class="note">No notices yet.</p>';
 

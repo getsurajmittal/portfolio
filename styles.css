@@ -192,6 +192,7 @@ img{max-width:100%;display:block}
 .notice{display:flex;align-items:baseline;gap:6px;padding:7px 0;font-size:15px}
 .notice .lead-dots{flex:1;border-bottom:1px dotted var(--ink)}
 .notice time{font:700 12px var(--sans);white-space:nowrap}
+.notice .kind{font:700 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-right:2px}
 .stamp{display:inline-block;font:800 10px var(--sans);letter-spacing:.1em;color:var(--red);border:2px solid var(--red);padding:1px 5px;animation:thump .6s cubic-bezier(.3,1.6,.5,1) 2s both}
 .market{width:100%;border-collapse:collapse;font:500 13px var(--sans);margin-top:6px}
 .market td{padding:7px 0;border-bottom:1px dotted var(--rule)}
